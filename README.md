@@ -1,5 +1,24 @@
 # Arjun: Gandiva
 
+## [Play Arjuna • The Mahabharata](https://pkhanna123.github.io/arjun-gandiva/saga/)
+
+![Arjuna on his chariot overlooking Kurukshetra](docs/saga/newart.webp)
+
+A 20-chapter adventure by Parikshit Khanna. Follow the story from the wooden bird to the final ascent, or choose any chapter from the map.
+
+- Take aim at the golden fish, guard the herds of Virata and face Karna.
+- Escape the house of lac, build irrigation channels for Indraprastha and solve the Yaksha’s riddles.
+- Align the Chakravyuha, race against sunset with Krishna and face Duryodhana in a mace duel.
+- Rebuild after the war, escort the royal horse and make the final climb with Yudhishthira.
+
+Use a mouse or touch. The journeys also support arrow keys. The best score for each chapter stays in the current browser. Go to **Chapters** to replay a mission.
+
+[Practice archery](https://pkhanna123.github.io/arjun-gandiva/saga/Arjuna-Training.html) · [Play the original six 3D trials](https://pkhanna123.github.io/arjun-gandiva/)
+
+The campaign in `docs/saga/` runs as static HTML, CSS and JavaScript. Serve that folder or open its `index.html` with the surrounding files intact. Three.js r160 is included under [MIT](docs/saga/Three-LICENSE.txt). The campaign uses original AI-generated landscape art and procedural game graphics. Its trials are an abridged interpretation of the [Mahabharata](https://sacred-texts.com/categories/mahabharata), with imaginative gameplay and paraphrased dialogue. The numbering is for this game.
+
+## Original free-roam game
+
 A 3D Mahabharat archery game that runs in a browser from one HTML file.
 You play Arjun. Walk free across the land, shoot, and pick your arrows back up.
 
@@ -47,3 +66,4 @@ Then open `http://127.0.0.1:8141/?q=low&nolock&open`, load `/t.js` and `/test.js
 Picture quality: `?q=low`, `?q=med`, `?q=high`.
 
 Credits for libraries, textures, skies, animation clips and fonts are in `THIRD-PARTY.md`.
+
