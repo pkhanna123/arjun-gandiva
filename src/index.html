@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Arjun: Gandiva. A Mahabharat archery game</title><meta name="description" content="Walk free as Arjun, pick your arrows, pass six trials from the Mahabharat and fight at Kurukshetra. A free 3D browser game."><meta property="og:title" content="Arjun: Gandiva"><meta property="og:description" content="A free 3D Mahabharat archery game. Created and made by Parikshit Khanna."><style>/*CSS*/</style></head><body>
+<canvas id="c"></canvas><div id="oil"></div><div id="flash"></div>
+<div id="hud" hidden>
+ <div id="tl"><b id="place">Pandava Camp</b><div id="obj" hidden><b id="objT"></b><span id="objD"></span><u><s id="objBar"></s></u><i id="objTime"></i></div></div>
+ <div id="tr"><canvas id="mini" width="176" height="176"></canvas><i id="wind" hidden></i></div>
+ <div id="boss" hidden><b id="bossN"></b><u><s id="bossBar"></s></u></div>
+ <div id="tgt" hidden><span id="tgtN"></span><u><s id="tgtBar"></s></u></div>
+ <div id="cross"><i id="ring"></i><i id="dot"></i><i id="hitm"></i><div id="ticks"></div></div>
+ <div id="bl"><div class="bar hp"><em>Prana</em><u><s id="hp"></s></u><span id="hpN"></span></div><div class="bar st"><em>Breath</em><u><s id="st"></s></u></div><div class="bar tj"><em>Tej</em><u><s id="tj"></s></u></div><div class="bar xp"><em id="lvl">Lv 1</em><u><s id="xp"></s></u></div></div>
+ <div id="bc"><div id="arrows"><b id="arN">30</b><span>/ <i id="arM">30</i> arrows</span></div><div id="astras"></div></div>
+ <div id="prompt"></div><div id="toast"></div><div id="pops"></div><div id="warn" hidden></div>
+ <div id="card" hidden><b id="cardN"></b><p id="cardT"></p><div id="cardB"></div></div>
+ <div id="touch" hidden><div id="stick"><i></i></div><button data-k="fire" class="big">Shoot</button><button data-k="e">Use</button><button data-k="c">Dodge</button><button data-k="f">Strike</button><button data-k="q">Focus</button><button data-k="n">Astra</button><button data-k="esc">II</button></div>
+</div>
+<div id="menu"><div class="panel"><h1>अर्जुन <span>Arjun: Gandiva</span></h1><p class="tag">Walk free. Pick your arrows. See only the eye of the bird.</p>
+ <div id="mMain"><div class="row"><label>Difficulty</label><div id="diff" class="seg"></div></div><p id="diffT" class="hint"></p><div class="row"><label>Picture</label><div id="qual" class="seg"></div></div>
+ <div class="row"><label>Sound</label><div class="seg"><button id="bSnd" class="on">On</button><button id="bMus" class="on">Music</button></div></div>
+ <button id="play" class="go">Begin</button><button id="how" class="ghost">How to play</button><button id="open" class="ghost">Open all trials (practice)</button><button id="wipe" class="ghost">Start over</button></div>
+ <div id="mHow" hidden><ul><li><b>W A S D</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>Mouse</b> look</li><li><b>Hold left mouse</b> to draw the bow, <b>release</b> to shoot. A longer draw flies faster and hits harder.</li><li>Arrows fall as they fly. Aim above far targets.</li><li><b>E</b> talk, use, and <b>pick arrows</b> from the ground, trees and fallen foes.</li><li><b>1 to 5</b> choose an astra · <b>Q</b> focus (slows time, uses Tej)</li><li><b>C</b> dodge · <b>F</b> strike with the bow · <b>V</b> change view</li><li><b>K</b> skills · <b>M</b> big map · <b>Esc</b> pause</li></ul><button id="back" class="go">Back</button></div>
+ <p class="credit">Created and made by Parikshit Khanna<br><small>A game inspired by the Mahabharat, told with respect. Not a retelling of the full epic.</small></p></div></div>
+<div id="skills" hidden><div class="panel wide"><h2>Skills <span id="spN"></span></h2><div id="skL"></div><button id="skX" class="go">Close</button></div></div>
+<div id="bigmap" hidden><canvas id="mapC" width="720" height="720"></canvas></div>
+<div id="end" hidden><div class="panel"><h2 id="endT"></h2><p id="endP"></p><button id="endB" class="go">Rise again</button></div></div>
+<script>/*JS*/</script></body></html>
