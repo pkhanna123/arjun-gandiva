@@ -47,22 +47,25 @@ window.sagaWar = function(host,mode,win){
  scene.add(sun,fill,new T.HemisphereLight(0xfffaec,0xc5917c,1.52));
  const field=window.makeWarField(T,scene),hero=window.makeRatha(T);
  scene.add(hero.root);
- let W=1,H=1,narrow=false,scale=1,skyReady=false;
+ let W=1,H=1,narrow=false,scale=1,skyReady=false,detail=1,slowFrames=0;
  const sky=new T.TextureLoader().load('skywar.webp',tx=>{if(disposed)return tx.dispose();tx.colorSpace=T.SRGBColorSpace;scene.background=tx;skyReady=true;resize()});
  function resize(){
   W=Math.max(1,host.clientWidth);H=Math.max(1,host.clientHeight);narrow=W/H<.95;
   scale=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2100000/(W*H)));
-  renderer.setPixelRatio(scale);renderer.setSize(W,H,false);
+  renderer.setPixelRatio(scale*detail);renderer.setSize(W,H,false);
   fx.width=Math.round(W*scale);fx.height=Math.round(H*scale);c.setTransform(scale,0,0,scale,0,0);
   cam.aspect=W/H;cam.fov=narrow?Math.min(73,51+(1-W/H)*22):W/H>1.9?43:46;cam.updateProjectionMatrix();
-  if(skyReady){sky.repeat.set(narrow?.72:1,2.54);sky.offset.set(narrow?.18:0,-1.54)}
+  if(skyReady){
+   const sx=Math.min(1,1.32*cam.aspect),sy=sx*1.777/cam.aspect;
+   sky.repeat.set(sx,sy);sky.offset.set(.67*(1-sx),.41-.77*sy)
+  }
  }
  resize();listen(window,'resize',resize);
  function mesh(geo,col,opacity=1){
   let m=new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:opacity<1,opacity,depthWrite:opacity===1}));
   scene.add(m);return m;
  }
- const pool=mesh(new T.CircleGeometry(1,72),0x228793,.89);pool.rotation.x=-Math.PI/2;pool.visible=false;
+ const pool=mesh(new T.CircleGeometry(1,72),0x418481,.86);pool.rotation.x=-Math.PI/2;pool.visible=false;
  let waves=Array.from({length:6},()=>{const wave=mesh(new T.RingGeometry(.982,1,56),0xcafff8,.75);wave.rotation.x=-Math.PI/2;wave.visible=false;return wave});
  const team=[],arrows=[],notes=[],sparks=[];
  const setup=[
@@ -180,9 +183,13 @@ window.sagaWar = function(host,mode,win){
   let to=u?u.pos.clone():V(p.x*2/W-1,1-p.y*2/H,.6).unproject(cam).sub(cam.position).normalize().multiplyScalar(30).add(cam.position);
   shoot(from,to,limit(from.distanceTo(to)/54,.19,.55),u,power);
  }
+ let wallDraw=0,wallShot=-1000;
+ function startDraw(){pull=now;wallDraw=performance.now()}
+ function chargeTime(){return pull===null?0:Math.max(now-pull,(performance.now()-wallDraw)/1000)}
  function loose(){
-  const heldFor=pull===null?0:now-pull;pull=null;
-  if(!hasFocus()||guard>0||cool>0)return;
+  const heldFor=chargeTime();pull=null;
+  if(!hasFocus()||guard>0||(cool>0&&performance.now()-wallShot<185))return;
+  wallShot=performance.now();
   let u=focus&&focus.hp>0?focus:nearest(aim);
   const power=heldFor>=.42?2:1;
   cool=.19;flash=1;focus=null;attack(u,aim,power);sfx('loose');
@@ -232,7 +239,7 @@ window.sagaWar = function(host,mode,win){
   }
  }
  function drive(dt){
-  if(skyReady)sky.offset.y=-1.54+.145*(1-time/120)+.032*step;
+  if(skyReady)sky.offset.y=.41-sky.repeat.y*(.782-.035*(1-time/120)-.012*step);
   let turn=Number(!!(held.right||keys.has('d')||keys.has('arrowright')))-Number(!!(held.left||keys.has('a')||keys.has('arrowleft')));
   if(step===1)turn=0;
   steer=lerp(steer,turn,1-Math.exp(-dt*11));
@@ -243,10 +250,10 @@ window.sagaWar = function(host,mode,win){
   cam.lookAt(x*.2,.99,-14.6);cam.updateMatrixWorld();
   field.update(now,dt,run,x,step);hero.root.position.x=x;
   if(focus&&focus.hp>0)aim={...focus.screen};
-  hero.update(now,dt,{aimX:limit(2*aim.x/W-1,-1,1),aimY:limit(1-2*aim.y/H,-1,1),draw:pull===null?0:limit((now-pull)/.46),speed:run,guard:guard>0,flash,turn:steer,water});
+  hero.update(now,dt,{aimX:limit(2*aim.x/W-1,-1,1),aimY:limit(1-2*aim.y/H,-1,1),draw:pull===null?0:limit(chargeTime()/.46),speed:run,guard:guard>0,flash,turn:steer,water});
   pool.position.set(0,.074,-6.1);pool.scale.set(3.1*water,2.05*water,1);pool.visible=water>.02;
-  waves.forEach((w,i)=>{w.visible=pool.visible;w.position.set(0,.09,-6.12);let s=(now*.42+i*.167)%1;w.scale.set(3.08*s*water,2.02*s*water,1);w.material.opacity=.7*(1-s)});
-  poolTarget.pos.set(narrow?2.35:3.45,.1,-7.5);poolTarget.screen=project(poolTarget.pos);
+  waves.forEach((w,i)=>{w.visible=pool.visible;w.position.set(0,.09,-6.12);let s=(now*.42+i*.167)%1;w.scale.set(3.08*s*water,2.02*s*water,1);w.material.opacity=.68*(1-s*.8)});
+  poolTarget.pos.set(narrow?-3.48:-3.84,.1,-7.5);poolTarget.screen=project(poolTarget.pos);poolTarget.screen.x=Math.max(49,poolTarget.screen.x);
   for(let u of team){
    const {m,bx,bz,j}=u;
    u.hit=Math.max(0,u.hit-dt*4);const gone=u.hp?0:now-u.dead;
@@ -340,7 +347,7 @@ window.sagaWar = function(host,mode,win){
   }
   c.globalAlpha=1;
   if(pull!==null||focus||(!narrow&&now-markerTime<2.3)){
-   const r=pull===null?12:18,charge=pull===null?0:limit((now-pull)/.42);
+   const r=pull===null?12:18,charge=pull===null?0:limit(chargeTime()/.42);
    c.save();c.translate(aim.x,aim.y);c.shadowColor='#0f171d';c.shadowBlur=3;
    circle(0,0,r,'#fff6c5b0',1.5);circle(0,0,2,'#fffce1',2);
    if(pull!==null){circle(0,0,r+3,charge===1?'#9dfff2':'#ffca53',3,-Math.PI/2,tau*charge);if(charge===1)label(0,41,'FULL DRAW','#c3fff2',11)}
@@ -352,7 +359,10 @@ window.sagaWar = function(host,mode,win){
   if(disposed)return;
   frame=requestAnimationFrame(tick);
   if(paused||finished)return;
-  let dt=previous?Math.min((stamp-previous)/1000,.08):0;previous=stamp;
+  const elapsed=previous?Math.max(0,(stamp-previous)/1000):0;previous=stamp;
+  if(elapsed>.058)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
+  if(slowFrames>9&&detail>.61){detail=Math.max(.6,detail*.77);slowFrames=0;resize()}
+  const dt=Math.min(elapsed,.125);
   now+=dt;age+=dt;
   if(!crossing)time=Math.max(0,time-dt);
   else if((crossing-=dt)<=0){
@@ -376,7 +386,7 @@ window.sagaWar = function(host,mode,win){
 
  listen(view,'pointerdown',e=>{
   if(!hasFocus()||e.button!==0||pid!==null)return;
-  e.preventDefault();point(e);view.setPointerCapture(e.pointerId);pid=e.pointerId;pull=now;
+  e.preventDefault();point(e);view.setPointerCapture(e.pointerId);pid=e.pointerId;startDraw();
  });
  listen(view,'pointermove',e=>{if(hasFocus()&&(pid===e.pointerId||pid===null&&e.pointerType==='mouse'))point(e)});
  listen(view,'pointerup',e=>{if(e.pointerId===pid){point(e);pid=null;if(pull!==null)loose()}});
@@ -402,7 +412,7 @@ window.sagaWar = function(host,mode,win){
    const list=available();focus=list[(list.indexOf(focus)+1)%list.length];
    if(focus)aim={...focus.screen};
   }
-  if(k==='enter'){focus=focus||nearest(aim)||available()[0];pull=now}
+  if(k==='enter'){focus=focus||nearest(aim)||available()[0];startDraw()}
  });
  listen(window,'keyup',e=>{let k=e.key.toLowerCase();keys.delete(k);if(k==='enter'&&pull!==null&&pid===null)loose()});
  listen(document,'visibilitychange',()=>{if(document.hidden&&!paused&&!finished)pause()});
