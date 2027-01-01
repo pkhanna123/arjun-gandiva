@@ -27,7 +27,7 @@
  const footer=()=>'<footer class="footline"><span>Created by Parikshit Khanna</span><a href="Arjuna-Training.html" target="_blank" rel="noopener">Practice range ↗</a><a href="https://pkhanna123.github.io/arjun-gandiva/" target="_blank" rel="noopener">Original 3D game ↗</a></footer>';
  function home(){
   const i=recommended(),complete=done()===story.length;
-  show('home','hero','<div class="topline">'+brand+button('about','How to play','ghost')+'</div><section class="lead">'+tag('An adventure in 20 chapters')+'<h1>Arjuna</h1><div class="sub">The Mahabharata</div><p class="synopsis">Take up Gandiva. Ride with Krishna. Follow the Pandavas from their first trial to their last journey.</p><div class="rowbtn">'+button('intro'+i,(complete?'Play again':done()?'Continue':'Begin adventure')+' <span>→</span>','gold bigbtn')+button('map','Chapters','bigbtn')+'</div>'+(done()?'<p class="tiny">'+done()+' / 20 completed &nbsp; · &nbsp; '+points()+' points</p>':'')+'</section>'+footer());
+  show('home','battle','<div class="topline">'+brand+button('about','How to play','ghost')+'</div><section class="lead">'+tag('Kurukshetra • A new 3D battle')+'<h1>Arjuna</h1><div class="sub">The Mahabharata</div><p class="synopsis">Ride with Krishna through the Kaurava army. Can you reach Jayadratha before sunset?</p><div class="rowbtn">'+button('war','Enter Kurukshetra <span>→</span>','gold bigbtn')+button('intro'+i,(complete?'Play again':done()?'Continue':'Begin adventure'),'bigbtn')+button('map','20 chapters','ghost')+'</div>'+(done()?'<p class="tiny">'+done()+' / 20 completed &nbsp; · &nbsp; '+points()+' points</p>':'')+'</section>'+footer());
  }
  function map(){
   let g=0,blocks='';
@@ -39,16 +39,16 @@
    }
    blocks+='<section class="book"><div class="bookhead">'+tag('Act '+labels[a])+'<b>'+acts[a][0]+'</b></div>'+cards+'</section>';
   }
-  show('map','grove','<div class="topline">'+button('home','‹ Home','ghost')+'<span class="meta">'+done()+' / 20 completed &nbsp; · &nbsp; '+points()+' points</span></div><section class="maphead"><h2>Choose a chapter</h2><span class="meta">Follow the story in order or play any mission. Your best score in each chapter counts.</span><div class="progress"><b style="width:'+done()*5+'%"></b></div></section><div class="bookgrid">'+blocks+'</div>'+footer());
+  show('map','grove','<div class="topline">'+button('home','‹ Home','ghost')+'<span class="meta">'+done()+' / 20 completed &nbsp; · &nbsp; '+points()+' points</span></div><section class="maphead"><h2>Choose a chapter</h2><span class="meta">Follow the story in order or play any mission. Your best score in each chapter counts.</span><div class="progress"><b style="width:'+done()*5+'%"></b></div><div class="rowbtn">'+button('war','Kurukshetra • 3D battle →','gold')+'</div></section><div class="bookgrid">'+blocks+'</div>'+footer());
  }
  function intro(i){
   if(!story[i])return map();
   const [, ,title,location,art,plot,goal]=story[i];
-  show('intro',art,head()+'<section class="read">'+tag('Chapter '+num(i+1)+' &nbsp; / &nbsp; '+location)+'<h2>'+title+'</h2><p>'+plot+'</p><p class="goal">'+goal+'</p><div class="rowbtn">'+button('play'+i,'Play mission →','gold bigbtn')+button('map','Chapters')+'</div></section><div class="meta">Act '+labels[act(i)]+' &nbsp; · &nbsp; '+acts[act(i)][1]+'</div>');
+  show('intro',art,head()+'<section class="read">'+tag('Chapter '+num(i+1)+' &nbsp; / &nbsp; '+location)+'<h2>'+title+'</h2><p>'+plot+'</p><p class="goal">'+goal+'</p><div class="rowbtn">'+(i===14?button('war','Fight with Krishna →','gold bigbtn')+button('play'+i,'Chariot race'):button('play'+i,'Play mission →','gold bigbtn'))+button('map','Chapters')+'</div></section><div class="meta">Act '+labels[act(i)]+' &nbsp; · &nbsp; '+acts[act(i)][1]+'</div>');
  }
- function play(i){
+ function play(i,battle=false){
   if(!story[i])return map();
-  const [mode,type]=story[i];stop();last=current=i;save();
+  const [mode,engine]=story[i],type=battle?'War':engine;stop();last=current=i;save();
   document.body.dataset.page='game';front.hidden=true;stage.hidden=false;back.hidden=false;const serial=session;
   try{
    dispose=window['saga'+type](stage,mode,score=>{
@@ -56,27 +56,30 @@
     session++;
     const round=Math.max(1,Math.round(Number(score)||1));
     scores[mode]=Math.max(scores[mode]||0,round);last=(i+1)%story.length;save();
-    queueMicrotask(()=>{if(session===serial+1)finish(i,round)});
+    queueMicrotask(()=>{if(session===serial+1)finish(i,round,battle)});
    });
   }catch(e){
    console.error(e);
    show('error','grove',head()+'<section class="read"><h2>Mission interrupted</h2><p>Reload the page to check the game files. You can also choose another chapter.</p><div class="rowbtn">'+button('reload','Reload','gold')+button('map','Chapters')+'</div></section>');
   }
  }
- function finish(i,round){
+ function finish(i,round,battle){
   const [mode,,title,,art,,,end]=story[i];let n=i===story.length-1?next():i+1;
-  show('finish',art,head()+'<section class="read">'+tag('Chapter '+num(i+1)+' complete &nbsp; · &nbsp; '+round+' points')+'<h2>'+(done()===20?'The journey is complete':title)+'</h2><p>'+end+'</p><div class="rowbtn">'+(done()===20?button('map','View all scores','gold'):button('intro'+n,'Next · '+story[n][2]+' →','gold'))+button('play'+i,'Replay')+'</div><p class="tiny">Best for this chapter &nbsp; '+scores[mode]+' &nbsp; · &nbsp; Total &nbsp; '+points()+'</p></section><div class="meta">'+(canSave?'Progress saved in this browser.':'Storage unavailable. Progress lasts until this page closes.')+'</div>');
+  show('finish',art,head()+'<section class="read">'+tag('Chapter '+num(i+1)+' complete &nbsp; · &nbsp; '+round+' points')+'<h2>'+(done()===20?'The journey is complete':title)+'</h2><p>'+end+'</p><div class="rowbtn">'+(done()===20?button('map','View all scores','gold'):button('intro'+n,'Next · '+story[n][2]+' →','gold'))+button(battle?'fight':'play'+i,'Replay')+'</div><p class="tiny">Best for this chapter &nbsp; '+scores[mode]+' &nbsp; · &nbsp; Total &nbsp; '+points()+'</p></section><div class="meta">'+(canSave?'Progress saved in this browser.':'Storage unavailable. Progress lasts until this page closes.')+'</div>');
  }
  function about(){
-  show('about','grove',head()+'<section class="read">'+tag('Arjuna  /  Player guide')+'<h2>How to play</h2><p>Hold and aim, then release to shoot. Steer with the arrow keys or touch controls. Tap tiles, gates and choices to solve the other trials.</p><p class="goal">Open Chapters to jump to any mission. The Map button leaves the current attempt. Completed chapters and your best scores are saved on this browser.</p><p class="tiny">This abridged game draws on the Mahabharata and its storytelling traditions. Its challenges and dialogue are original adaptations. The Kurukshetra reflections are paraphrases. <a href="https://sacred-texts.com/categories/mahabharata" target="_blank" rel="noopener">Read the epic ↗</a></p><div class="rowbtn">'+button('intro'+recommended(),'Start playing','gold')+button('map','Chapters')+'</div></section>'+footer());
+  show('about','grove',head()+'<section class="read">'+tag('Arjuna  /  Player guide')+'<h2>How to play</h2><p>In Kurukshetra, tap to shoot, hold for power, and use Guard against incoming arrows. A and D steer, Space guards, V fires a volley and P pauses. Choose हिन्दी to switch Krishna’s advice. In the other archery trials, hold and aim, then release to shoot. Steer with the arrow keys or touch controls. Tap tiles, gates and choices to solve the other trials.</p><p class="goal">Open Chapters to jump to any mission. The Map button leaves the current attempt. Completed chapters and your best scores are saved on this browser.</p><p class="tiny">This abridged game draws on the Mahabharata and its storytelling traditions. Its challenges and dialogue are original adaptations. The Kurukshetra reflections are paraphrases. <a href="https://sacred-texts.com/categories/mahabharata" target="_blank" rel="noopener">Read the epic ↗</a></p><div class="rowbtn">'+button('intro'+recommended(),'Start playing','gold')+button('map','Chapters')+'</div></section>'+footer());
  }
  front.addEventListener('click',e=>{
   const el=e.target.closest('[data-action]');if(!el)return;
   const a=el.dataset.action;
   if(a==='home')home();else if(a==='map')map();else if(a==='about')about();else if(a==='reload')location.reload();
-  else if(a.startsWith('intro'))intro(Number(a.slice(5)));else if(a.startsWith('play'))play(Number(a.slice(4)));
+  else if(a==='war')warIntro();else if(a==='fight')play(14,true);else if(a.startsWith('intro'))intro(Number(a.slice(5)));else if(a.startsWith('play'))play(Number(a.slice(4)));
  });
  back.onclick=map;
  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.page!=='game')home()});
- home();
+ function warIntro(){
+  show('intro','battle',head()+'<section class="read warIntro">'+tag('Kurukshetra &nbsp; / &nbsp; Day 14')+'<h2>Before sunset</h2><p>Abhimanyu has fallen. Arjuna vows to reach Jayadratha by sundown. With Lord Krishna at the reins, four white horses carry him into Drona’s ranks.</p><p class="goal">Tap an enemy to shoot. Hold for a stronger arrow. When a red warning appears, guard or steer away. Follow Krishna’s advice through four encounters.</p><div class="rowbtn">'+button('fight','Start battle →','gold bigbtn')+button('play14','Chariot race')+'</div></section><div class="meta">Chapter 15 &nbsp; · &nbsp; A battle inspired by the Drona Parva. Dialogue is original.</div>');
+ }
+ if(window.location && /[?&]battle=14(?:&|$)/.test(window.location.search))warIntro();else home();
 })();

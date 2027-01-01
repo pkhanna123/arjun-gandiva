@@ -2,7 +2,25 @@
 
 ## [Play Arjuna • The Mahabharata](https://pkhanna123.github.io/arjun-gandiva/saga/)
 
-![Arjuna on his chariot overlooking Kurukshetra](docs/saga/newart.webp)
+![Krishna drives Arjuna's chariot at Kurukshetra](docs/saga/courser.webp)
+
+### [Enter the Day 14 battle](https://pkhanna123.github.io/arjun-gandiva/saga/?battle=14)
+
+Ride through the front line, bring water to the horses, get past the elephant guard and break through to Jayadratha before sunset. Lord Krishna gives on-screen guidance in English or Hindi. Choose **हिन्दी** during play to switch.
+
+| Action | Mouse or touch | Keyboard |
+|---|---|---|
+| Shoot | Tap a warrior. Hold for a stronger shot. | Tab to select, hold and release Enter |
+| Steer | Hold the left or right arrow | A / D or left / right arrows |
+| Guard | Press Guard when the red warning appears | Space |
+| Volley | Land three hits and press Volley | V |
+| Pause or retry | Press the pause button | P or Escape |
+
+The 3D battle requires WebGL. It is an alternate route through Chapter 15. Complete either the battle or the original chariot race to progress. The two routes share a best score. On the battle results screen choose **Complete chapter** to save and continue.
+
+The four encounters condense the journey into a timed game. The [Gita, chapter 1](https://www.vedabase.net/bg/1/) describes the white horses and the emblem of Hanuman. The water episode draws on [Drona Parva, section XCVIII](https://wiswo.org/books/_resources/book-reference-pdfs/Ganguli-1896-The-Mahabharata.pdf#page=2785). The tactical instructions and game dialogue are original.
+
+## Story campaign
 
 A 20-chapter adventure by Parikshit Khanna. Follow the story from the wooden bird to the final ascent, or choose any chapter from the map.
 
